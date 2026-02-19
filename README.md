@@ -48,3 +48,10 @@
 
 [solution.md](Task3/solution.md)
 
+# Задание 4. Оценка узких мест при миграции
+
+Отчет-анализ узких мест и рекомендации по разрешению: [report.md](Task4/report.md)
+
+Диаграмма Исикава: 
+
+![fishbone.PNG](Task4/fishbone.PNG)

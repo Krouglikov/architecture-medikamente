@@ -33,3 +33,12 @@
 [dfd-3-final.plantuml](Task1/diagrams/dfd-3-final.plantuml)
 
 ![DFD_3_TMC_Accounting_Upd.png](Task1/diagrams/images/DFD_3_TMC_Accounting_Upd.png)
+
+# Задание 2. Проектирование решения
+
+С4-диаграмма AS-TO-BE:
+
+[c4-as-to-be.plantuml](Task2/diagrams/c4-as-to-be.plantuml)
+
+![C4_Context_Privacy_Enhanced.png](Task2/images/C4_Context_Privacy_Enhanced.png)
+

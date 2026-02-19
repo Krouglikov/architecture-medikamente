@@ -1,0 +1,66 @@
+@startuml C4_Context_Privacy_Enhanced
+
+!includeurl https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+Person(doctor, "Врач", "Медицинский специалист. Имеет доступ к медицинским данным пациента в рамках своей роли.")
+Person(receptionist, "Ресепшен", "Административный персонал. Управляет записями, контрактами.")
+Person(supplier, "Поставщик", "Поставляет ТМЦ в клинику.")
+Person(cashier, "Кассир", "Обрабатывает платежи.")
+Person(patient, "Пациент", "Физическое лицо, получающее медицинские услуги. Может использовать портал и мобильное приложение.")
+
+' Внешние сервисы
+System_Ext(pci_proxy, "PCI DSS Proxy", "Сторонний сервис", "Обрабатывает PAN, возвращает токен.")
+System_Ext(tax_service, "Налоговая служба", "Государственная система", "Получение финансовой отчётности.")
+
+' Целевая архитектура
+System_Boundary(medicate, "«Медикаменте» — целевая архитектура") {
+
+    Container(web_portal, "Клиентский портал", "HTML5, React", "Веб-интерфейс для пациентов: запись на приём, просмотр анализов, оплата.")
+    Container(mobile_app, "Мобильное приложение", "Flutter", "Нативный клиент для iOS/Android. Интегрирован с push-уведомлениями и голосовым роботом.")
+    Container(reception_portal, "Ресепшен-портал", "React", "Интерфейс для администраторов: управление записями, напоминания, контракты.")
+
+    Container(crm_system, "CRM-система", "Java/Spring Boot", "Управление данными пациентов: анкеты, контакты, история взаимодействий.")
+    Container(lab_integration, "API-шлюз лаборатории", "Kong/Gateway", "Интеграция с внешними лабораториями. Фильтрация данных по API-контракту.")
+    Container(payment_gateway, "Платёжный шлюз", "Stripe/Braintree + PCI DSS Proxy", "Обработка платежей с токенизацией. Соответствует PCI DSS.")
+
+    Container(data_lake, "Data Lake", "Delta Lake / S3", "Хранение обезличенных данных для BI, ML, AI. Доступ только через Privacy Gateway.")
+
+    Container_Boundary(security_layer, "Privacy & Compliance Layer") {
+        Container(auth_service, "Шлюз аутентификации", "OAuth 2.0 / OIDC", "Единая точка аутентификации. Выдаёт JWT с ролями и атрибутами.")
+        Container(privacy_gateway, "Privacy Gateway", "API Gateway + Policy Engine", "Применяет политики ABAC/RBAC, маскирует поля, блокирует неавторизованные запросы.")
+        Container(dlp_scanner, "DLP / Data Scanner", "Custom / Apache NiFi", "Сканирует входящие данные на наличие PII, MEDICAL, PAYMENT. Применяет тегирование.")
+        Container(tagging_engine, "Система тегирования данных", "Tag Manager + Metadata DB", "Автоматически назначает теги: PII, MEDICAL_DIAGNOSIS, SENSITIVE_HEALTH, PAYMENT_STATUS.")
+        Container(audit_log, "Audit & Logging", "Elastic + Victoria Metrics", "Централизованный сбор логов доступа. Обнаружение аномалий (UEBA).")
+    }
+
+    Container(edis, "EDMS (Единая информационная система)", "PostgreSQL + Vault", "Основное хранилище данных: медицинские карты, анализы, статусы оплат. Шифрование at-rest (AES-256).")
+    Container(bi_ml, "BI & ML Сервисы", "Python, Spark, LLM", "Аналитика, прогнозирование, генерация отчётов. Работает только с обезличенными данными из Data Lake.")
+
+    Rel(patient, web_portal, "HTTPS/TLS 1.3")
+    Rel(patient, mobile_app, "HTTPS + Push")
+    Rel(receptionist, reception_portal, "RBAC-аутентификация")
+    Rel(cashier, payment_gateway, "Доступ к статусам оплат")
+    Rel_Right(doctor, edis, "Просмотр своих пациентов (RBAC)")
+    Rel(supplier, lab_integration, "POST /results (API-key)")
+
+    Rel(web_portal, crm_system, "Создание/обновление профиля")
+    Rel(crm_system, edis, "Передача данных пациента\n(с тегированием)")
+    Rel(lab_integration, dlp_scanner, "Сканирование результатов анализов")
+    Rel(dlp_scanner, tagging_engine, "Определение категорий данных")
+    Rel(tagging_engine, edis, "Сохранение с метаданными")
+    Rel(edis, audit_log, "Лог каждого доступа")
+
+    Rel(payment_gateway, privacy_gateway, "Токенизация → токен")
+    Rel(privacy_gateway, edis, "Запрос с политикой доступа")
+    Rel(edis, privacy_gateway, "Ответ: маскированные/полные поля")
+
+    Rel(edis, data_lake, "Поток обезличенных данных\n(uuid вместо ФИО)")
+    Rel_Right(data_lake, bi_ml, "Чтение для аналитики")
+    Rel(bi_ml, mobile_app, "Персонализированные рекомендации (LLM)")
+
+    ' Внешние интеграции
+    Rel_Right(payment_gateway, pci_proxy, "Требуется для PCI DSS")
+    Rel(bi_ml, tax_service, "Экспорт проводок (зашифрованно)", "SFTP")
+}
+
+@enduml

@@ -1,0 +1,50 @@
+@startuml DFD_1_Patient_Reception_Upd
+
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd("Приём пациента")
+
+' === Внешние сущности ===
+External(Patient, "Пациент")
+External(Cashier, "Кассир")
+External(Doctor, "Врач")
+
+' === Хранилища данных ===
+DataStore(ExcelLog, "Журнал приёма \n(Excel)")
+DataStore(ExcelList, "Список \nпациентов \n(Excel)")
+DataStore(ExcelPayment, "Журнал \nоплаты \n(Excel)")
+DataStore(Disk, "Общий диск")
+DataStore(Buh1C, "1С:Бухгалтерия")
+
+' === Процессы ===
+Process("Основной процесс: Организация приёма")
+    SubProcess(Reception, "1.0", "Регистрация \nпациента")
+    SubProcess(Schedule, "2.0", "Запись \nна приём \nк врачу")
+    SubProcess(Payment, "3.0", "Обработка \nоплаты")
+    SubProcess(Documentation, "4.0", "Оформление \nдоговора")
+    SubProcess(Serving, "5.0", "Прием \nпациента")
+
+' === Потоки данных ===
+DataFlows()
+    ' Пациент -> Регистрация
+    Flow(Patient, Reception, "ФИО, телефон,\nemail, паспорт\n[шифрование]")
+    ' Запись на прием -> Журнал приема
+    Flow(Reception, Schedule, "ФИО пациента, \nФИО врача\n[шифрование]")
+    Flow(Schedule, ExcelLog, "ФИО пациента, \nФИО врача, \nдата и время приёма\n[шифрование]")
+    ' Регистрация -> Договор
+    Flow(Reception, Documentation, "ФИО, телефон,\nemail, паспорт\n[шифрование]")
+    Flow(Documentation, Disk, "Договор \n(PDF/скан)\n[шифрование]")
+    Flow(Documentation, ExcelList, "ФИО, телефон,\nemail\n[шифрование]")
+    ' Врач взаимодействует с расписанием и ведет прием
+    Flow(ExcelLog, Doctor, "ФИО пациентов, \nФИО врачей, \nдаты и время приёма\n[обезличивание, обфускация]")
+    Flow(Doctor, Serving, "диагноз\n[шифрование]")
+    Flow(Serving, Disk, "ФИО пациента, ФИО врача, \nдата и время приёма, \nдиагноз, файлы приёма пациента\n[шифрование]")
+    ' Кассир обрабатывает оплату
+    Flow(Reception, Payment, "Информация \nо платеже\n[шифрование]")
+    Flow(Payment, Cashier, "ФИО пациента, \nданные оплаты\n[шифрование]")
+    Flow(Payment, Buh1C, "Данные \nс ККМ\n[шифрование]")
+    Flow(Cashier, ExcelPayment, "ФИО пациента, \nданные оплаты\n[шифрование]")
+
+endDfd()
+
+@enduml

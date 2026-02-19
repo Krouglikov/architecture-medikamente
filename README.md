@@ -42,3 +42,9 @@
 
 ![C4_Context_Privacy_Enhanced.png](Task2/images/C4_Context_Privacy_Enhanced.png)
 
+# Задание 3. Оценка Data Encryption at Rest and In Transit
+
+Таблица с классификацией данных, обоснованием необходимости защиты выделенных классов и инструментами защиты данных:
+
+[solution.md](Task3/solution.md)
+

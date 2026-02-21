@@ -64,3 +64,10 @@
 
 Описание мер по управлению рисками: [task5-3.md](Task5/task5-3.md)
 
+# Задание 6. Классификация данных
+
+Описание решения: [task6.md](Task6/task6.md)
+
+Диаграмма C2: [c2.plantuml](Task6/c2.plantuml)
+
+![c2-Data_Classification_Engine_Architecture__C2_style_.png](Task6/c2-Data_Classification_Engine_Architecture__C2_style_.png)

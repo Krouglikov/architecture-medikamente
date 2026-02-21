@@ -55,3 +55,12 @@
 Диаграмма Исикава: 
 
 ![fishbone.PNG](Task4/fishbone.PNG)
+
+# Задание 5. Разработка cutover-плана
+
+Обоснование выбора стратегии миграции: [task5-1.md](Task5/task5-1.md)
+
+Сutover-план: [task5-2.md](Task5/task5-2.md)
+
+Описание мер по управлению рисками: [task5-3.md](Task5/task5-3.md)
+

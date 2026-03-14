@@ -1,0 +1,44 @@
+@startuml DFD_3_TMC_Accounting
+
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd("Учёт товаров и материалов")
+
+' === Внешние сущности ===
+External(Supplier, "Поставщик")
+External(Accountant, "Бухгалтер")
+External(Storekeeper, "Кладовщик")
+External(Purchaser, "Сотрудник \nпо закупкам")
+
+' === Процессы ===
+Process("Основной процесс: Учёт товаров и материалов")
+    SubProcess(ReceiveGoods, "1.0", "Приёмка товара \nот поставщика")
+    SubProcess(RecordContracts, "2.0", "Ввод данных \nо договорах")
+    SubProcess(RecordPurchases, "3.0", "Ввод данных \nо закупках")
+    SubProcess(IntegrateWithBuh, "4.0", "Передача данных \nв бухгалтерию")
+
+' === Хранилища данных ===
+DataStore(TMC1C, "Учёт ТМЦ \n(1С:Торговля и склад)")
+DataStore(Buh1C, "1С:Бухгалтерия")
+DataStore(Scans, "Сканы PDF \n(договоры, реквизиты)")
+DataStore(SharedDrive, "Общий \nдиск")
+
+' === Потоки данных ===
+DataFlows()
+    Flow(Supplier, ReceiveGoods, "Товар, \nнакладные")
+    Flow(ReceiveGoods, Storekeeper, "Товар, \nнакладные")
+    Flow(ReceiveGoods, RecordPurchases, "Данные \nприёмки")
+    Flow(RecordPurchases, TMC1C, "Информация \nо закупке")
+    Flow(TMC1C, IntegrateWithBuh, "Данные \nпо ТМЦ")
+    Flow(IntegrateWithBuh, Buh1C, "Данные \nпо ТМЦ")
+    Flow(Purchaser, RecordPurchases, "Сведения \nо закупке")
+
+    Flow(Supplier, Scans, "Договоры, \nреквизиты")
+    Flow(Scans, RecordContracts, "Договоры, \nреквизиты")
+    Flow(RecordContracts, SharedDrive, "Договоры, \nреквизиты")
+    Flow(RecordContracts, Accountant, "Договоры, \nреквизиты")
+    Flow(RecordContracts, Buh1C, "Договоры, \nреквизиты")
+
+endDfd()
+
+@enduml

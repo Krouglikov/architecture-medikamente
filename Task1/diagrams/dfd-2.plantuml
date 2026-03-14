@@ -1,0 +1,36 @@
+@startuml DFD_2_Medical_Analysis
+
+!includeurl https://raw.githubusercontent.com/ArmanAvanesyan/DFD-PlantUML/main/DFD_Level_1.puml
+
+startDfd("Медицинские анализы")
+
+' === Внешние сущности ===
+External(Patient, "Пациент")
+External(Lab, "Лаборатория (внешняя)")
+
+' === Процессы ===
+Process("Основной процесс: Обработка анализов")
+    SubProcess(Collection, "1.0", "Сбор биоматериала")
+    SubProcess(SendSamples, "2.0", "Передача проб в лабораторию")
+    SubProcess(ReceiveResults, "3.0", "Получение результатов")
+    SubProcess(UpdateCard, "4.0", "Обновление карты пациента")
+
+' === Хранилища данных ===
+DataStore(EmailResults, "Email / PDF с результатами")
+DataStore(SharedDrive, "Общий диск")
+DataStore(PatientCard, "Карта пациента (Excel)")
+
+' === Потоки данных ===
+DataFlows()
+    Flow(Patient, Collection, "Биоматериал, \nФИО пациента")
+    Flow(Collection, SendSamples, "ФИО пациента, \nпробы для анализа")
+    Flow(SendSamples, Lab, "ФИО пациента, \nпробы для анализа")
+    Flow(Lab, EmailResults, "ФИО пациента, \nрезультаты анализов (PDF)")
+    Flow(EmailResults, ReceiveResults, "ФИО пациента, \nрезультаты анализов (PDF)")
+    Flow(ReceiveResults, SharedDrive, "ФИО пациента, \nрезультаты анализов (PDF)")
+    Flow(SharedDrive, UpdateCard, "ФИО пациента, \nрезультаты анализов (PDF)")
+    Flow(UpdateCard, PatientCard, "ФИО пациента, \nрезультаты анализов (PDF)")
+
+endDfd()
+
+@enduml
